@@ -1,0 +1,247 @@
+/* Matrix-themed styling for CryptoCypher Automation System */
+
+/* Matrix color palette */
+:root {
+    --matrix-green: #00ff41;
+    --matrix-dark-green: #008f11;
+    --matrix-black: #000000;
+    --matrix-dark-gray: #001100;
+    --matrix-light-gray: #003300;
+    --matrix-glow: rgba(0, 255, 65, 0.5);
+    --matrix-text-shadow: 0 0 10px var(--matrix-green);
+}
+
+/* Global Matrix background */
+body {
+    background: var(--matrix-black);
+    color: var(--matrix-green);
+    font-family: 'Courier New', 'Monaco', monospace;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* Matrix digital rain background effect */
+.matrix-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+/* Matrix-styled text elements */
+.matrix-text {
+    color: var(--matrix-green);
+    text-shadow: var(--matrix-text-shadow);
+    font-family: 'Courier New', monospace;
+}
+
+.matrix-header {
+    background: linear-gradient(90deg, var(--matrix-black), var(--matrix-dark-gray));
+    border-bottom: 2px solid var(--matrix-green);
+    color: var(--matrix-green);
+    text-shadow: var(--matrix-text-shadow);
+    padding: 1rem;
+}
+
+.matrix-title {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    margin: 0;
+    animation: matrix-glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes matrix-glow {
+    from {
+        text-shadow: 0 0 5px var(--matrix-green);
+    }
+    to {
+        text-shadow: 0 0 20px var(--matrix-green), 0 0 30px var(--matrix-green);
+    }
+}
+
+/* Matrix-styled buttons */
+.matrix-btn {
+    background: var(--matrix-black);
+    border: 1px solid var(--matrix-green);
+    color: var(--matrix-green);
+    padding: 0.5rem 1rem;
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.matrix-btn:hover {
+    background: var(--matrix-dark-green);
+    box-shadow: 0 0 15px var(--matrix-glow);
+    text-shadow: var(--matrix-text-shadow);
+}
+
+/* Matrix-styled cards */
+.matrix-card {
+    background: var(--matrix-dark-gray);
+    border: 1px solid var(--matrix-green);
+    border-radius: 5px;
+    padding: 1rem;
+    margin: 1rem 0;
+    box-shadow: 0 0 10px var(--matrix-glow);
+}
+
+.matrix-card-header {
+    color: var(--matrix-green);
+    font-weight: bold;
+    border-bottom: 1px solid var(--matrix-green);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    text-shadow: var(--matrix-text-shadow);
+}
+
+/* Matrix-styled alerts */
+.matrix-alert {
+    background: var(--matrix-dark-gray);
+    border-left: 4px solid var(--matrix-green);
+    color: var(--matrix-green);
+    padding: 1rem;
+    margin: 1rem 0;
+    font-family: 'Courier New', monospace;
+}
+
+.matrix-alert-error {
+    border-left-color: #ff0000;
+    color: #ff4444;
+}
+
+.matrix-alert-warning {
+    border-left-color: #ffaa00;
+    color: #ffcc44;
+}
+
+/* Matrix-styled form elements */
+.matrix-input {
+    background: var(--matrix-black);
+    border: 1px solid var(--matrix-green);
+    color: var(--matrix-green);
+    padding: 0.5rem;
+    font-family: 'Courier New', monospace;
+    width: 100%;
+}
+
+.matrix-input:focus {
+    outline: none;
+    box-shadow: 0 0 10px var(--matrix-glow);
+}
+
+/* Matrix-styled tables */
+.matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--matrix-dark-gray);
+    color: var(--matrix-green);
+    font-family: 'Courier New', monospace;
+}
+
+.matrix-table th,
+.matrix-table td {
+    border: 1px solid var(--matrix-green);
+    padding: 0.75rem;
+    text-align: left;
+}
+
+.matrix-table th {
+    background: var(--matrix-light-gray);
+    font-weight: bold;
+    text-shadow: var(--matrix-text-shadow);
+}
+
+.matrix-table tr:hover {
+    background: var(--matrix-light-gray);
+}
+
+/* Matrix loading spinner */
+.matrix-spinner {
+    border: 3px solid var(--matrix-dark-gray);
+    border-top: 3px solid var(--matrix-green);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: matrix-spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes matrix-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Matrix-styled scrollbars */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--matrix-black);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--matrix-green);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--matrix-dark-green);
+}
+
+/* Matrix terminal-style text */
+.matrix-terminal {
+    background: var(--matrix-black);
+    color: var(--matrix-green);
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    padding: 1rem;
+    border: 1px solid var(--matrix-green);
+    border-radius: 3px;
+    white-space: pre-wrap;
+    overflow-x: auto;
+}
+
+/* Matrix status indicators */
+.matrix-status {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+.matrix-status-online {
+    background: var(--matrix-green);
+    box-shadow: 0 0 5px var(--matrix-green);
+}
+
+.matrix-status-offline {
+    background: #666;
+}
+
+.matrix-status-error {
+    background: #ff0000;
+    box-shadow: 0 0 5px #ff0000;
+}
+
+/* Matrix glitch effect for errors */
+.matrix-glitch {
+    animation: matrix-glitch 0.5s ease-in-out infinite;
+}
+
+@keyframes matrix-glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
+    100% { transform: translate(0); }
+}

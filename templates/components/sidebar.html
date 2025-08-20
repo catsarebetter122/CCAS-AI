@@ -1,0 +1,38 @@
+<!-- Campus Navigation Sidebar -->
+<div class="campus-sidebar-header">
+    <h3 class="campus-sidebar-title">
+        <i class="fas fa-map"></i> Campus Navigation
+    </h3>
+</div>
+
+<ul class="campus-nav">
+    <!-- Navigation items will be dynamically loaded -->
+    <li class="campus-nav-item">
+        <div class="matrix-alert matrix-alert-warning" style="margin: 1rem; font-size: 0.8rem;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Navigation Loading...</strong><br>
+            Campus structure will load when external services are configured.
+        </div>
+    </li>
+</ul>
+
+<!-- Navigation loading/error states handled by JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if campus navigation data is available
+    const navContainer = document.querySelector('.campus-nav');
+    
+    // This will be populated by campus-nav.js when it loads real data
+    // The default content above serves as a fallback
+    
+    // Add responsive navigation toggle for mobile
+    const sidebarHeader = document.querySelector('.campus-sidebar-header');
+    if (sidebarHeader && window.innerWidth <= 768) {
+        sidebarHeader.style.cursor = 'pointer';
+        sidebarHeader.addEventListener('click', function() {
+            const nav = document.querySelector('.campus-nav');
+            nav.style.display = nav.style.display === 'none' ? 'block' : 'none';
+        });
+    }
+});
+</script>

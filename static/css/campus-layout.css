@@ -1,0 +1,308 @@
+/* Campus layout styling for three-panel interface */
+
+/* Main layout container */
+.campus-layout {
+    display: flex;
+    height: 100vh;
+    background: var(--matrix-black);
+    overflow: hidden;
+}
+
+/* Left sidebar - Campus navigation */
+.campus-sidebar {
+    width: 250px;
+    background: var(--matrix-dark-gray);
+    border-right: 2px solid var(--matrix-green);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.campus-sidebar-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--matrix-green);
+    background: var(--matrix-black);
+}
+
+.campus-sidebar-title {
+    color: var(--matrix-green);
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin: 0;
+    text-shadow: var(--matrix-text-shadow);
+}
+
+.campus-nav {
+    flex: 1;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.campus-nav-item {
+    border-bottom: 1px solid rgba(0, 255, 65, 0.1);
+}
+
+.campus-nav-link {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: var(--matrix-green);
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.campus-nav-link:hover {
+    background: var(--matrix-light-gray);
+    padding-left: 1.5rem;
+    text-shadow: var(--matrix-text-shadow);
+}
+
+.campus-nav-link.active {
+    background: var(--matrix-light-gray);
+    box-shadow: inset 4px 0 0 var(--matrix-green);
+}
+
+.campus-nav-icon {
+    margin-right: 0.5rem;
+    width: 16px;
+    display: inline-block;
+}
+
+/* Channel tree panel */
+.channel-tree-panel {
+    width: 300px;
+    background: var(--matrix-dark-gray);
+    border-right: 2px solid var(--matrix-green);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.channel-tree-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--matrix-green);
+    background: var(--matrix-black);
+}
+
+.channel-tree-title {
+    color: var(--matrix-green);
+    font-size: 1rem;
+    font-weight: bold;
+    margin: 0;
+    text-shadow: var(--matrix-text-shadow);
+}
+
+.channel-tree {
+    flex: 1;
+    padding: 0.5rem 0;
+}
+
+.channel-group {
+    margin-bottom: 0.5rem;
+}
+
+.channel-group-header {
+    padding: 0.5rem 1rem;
+    color: var(--matrix-green);
+    font-weight: bold;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+    cursor: pointer;
+    user-select: none;
+}
+
+.channel-group-header:hover {
+    background: var(--matrix-light-gray);
+}
+
+.channel-group-header::before {
+    content: '▶';
+    margin-right: 0.5rem;
+    transition: transform 0.3s ease;
+}
+
+.channel-group-header.expanded::before {
+    transform: rotate(90deg);
+}
+
+.channel-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.channel-list.expanded {
+    max-height: 500px;
+}
+
+.channel-item {
+    padding: 0.4rem 1.5rem;
+    color: var(--matrix-green);
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.channel-item:hover {
+    background: var(--matrix-light-gray);
+    padding-left: 2rem;
+}
+
+.channel-item.active {
+    background: var(--matrix-light-gray);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 var(--matrix-green);
+}
+
+.channel-status {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--matrix-green);
+}
+
+.channel-status.offline {
+    background: #666;
+}
+
+.channel-status.error {
+    background: #ff0000;
+}
+
+/* Main content area */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--matrix-black);
+    overflow: hidden;
+}
+
+.content-header {
+    padding: 1rem;
+    border-bottom: 2px solid var(--matrix-green);
+    background: var(--matrix-dark-gray);
+}
+
+.content-title {
+    color: var(--matrix-green);
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0;
+    text-shadow: var(--matrix-text-shadow);
+}
+
+.content-body {
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    background: var(--matrix-black);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .campus-layout {
+        flex-direction: column;
+    }
+    
+    .campus-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 200px;
+    }
+    
+    .channel-tree-panel {
+        width: 100%;
+        max-height: 150px;
+    }
+    
+    .main-content {
+        height: calc(100vh - 350px);
+    }
+}
+
+@media (max-width: 480px) {
+    .campus-sidebar {
+        max-height: 150px;
+    }
+    
+    .channel-tree-panel {
+        max-height: 100px;
+    }
+    
+    .main-content {
+        height: calc(100vh - 250px);
+    }
+    
+    .campus-nav-link,
+    .channel-item {
+        font-size: 0.8rem;
+        padding: 0.5rem;
+    }
+}
+
+/* Layout utilities */
+.layout-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--matrix-green);
+    font-family: 'Courier New', monospace;
+}
+
+.layout-error {
+    padding: 2rem;
+    text-align: center;
+    color: #ff4444;
+    font-family: 'Courier New', monospace;
+}
+
+.layout-empty {
+    padding: 2rem;
+    text-align: center;
+    color: var(--matrix-green);
+    font-family: 'Courier New', monospace;
+    opacity: 0.7;
+}
+
+/* Content grid for dashboard widgets */
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.content-widget {
+    background: var(--matrix-dark-gray);
+    border: 1px solid var(--matrix-green);
+    border-radius: 5px;
+    padding: 1rem;
+    box-shadow: 0 0 5px var(--matrix-glow);
+}
+
+.widget-header {
+    color: var(--matrix-green);
+    font-weight: bold;
+    border-bottom: 1px solid var(--matrix-green);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.widget-content {
+    color: var(--matrix-green);
+    font-family: 'Courier New', monospace;
+}

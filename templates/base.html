@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" class="h-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CryptoCypher Automation System{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom Matrix Theme CSS -->
+    <link href="{{ url_for('static', filename='css/matrix-theme.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/campus-layout.css') }}" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="h-100">
+    <!-- Matrix Header -->
+    <header class="matrix-header">
+        <div class="container-fluid">
+            <h1 class="matrix-title">
+                {% block header_title %}
+                <i class="fas fa-microchip"></i> CryptoCypher Automation System
+                {% endblock %}
+            </h1>
+            <p class="text-center mb-0 matrix-text" style="font-size: 0.9rem;">
+                64th Century Automation Platform - {% block portal_type %}System{% endblock %} Portal
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Campus Layout -->
+    <main class="campus-layout">
+        <!-- Left Sidebar - Campus Navigation -->
+        <nav class="campus-sidebar">
+            {% include 'components/sidebar.html' %}
+        </nav>
+
+        <!-- Channel Tree Panel -->
+        <aside class="channel-tree-panel">
+            {% include 'components/channel-tree.html' %}
+        </aside>
+
+        <!-- Main Content Area -->
+        <section class="main-content">
+            <header class="content-header">
+                <h2 class="content-title">
+                    {% block content_title %}Dashboard{% endblock %}
+                </h2>
+                <div id="last-update" class="matrix-text" style="font-size: 0.8rem; opacity: 0.7;"></div>
+            </header>
+            
+            <div class="content-body">
+                <!-- Real-time error display -->
+                <div id="realtime-errors"></div>
+                
+                <!-- Main content -->
+                {% block content %}
+                <div class="layout-empty">
+                    <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                    <h3>No Configuration Detected</h3>
+                    <p>Please configure external service credentials to access system features.</p>
+                    <div id="config-status"></div>
+                </div>
+                {% endblock %}
+            </div>
+        </section>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom Matrix Effects -->
+    <script src="{{ url_for('static', filename='js/matrix-effects.js') }}"></script>
+    
+    <!-- Campus Navigation -->
+    <script src="{{ url_for('static', filename='js/campus-nav.js') }}"></script>
+    
+    <!-- Real-time Data Management -->
+    <script src="{{ url_for('static', filename='js/real-time-data.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

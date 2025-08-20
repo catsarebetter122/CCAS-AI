@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}E-Commerce Module - CryptoCypher Automation System{% endblock %}
+
+{% block portal_type %}E-Commerce Module{% endblock %}
+
+{% block content_title %}
+<i class="fas fa-shopping-cart"></i> E-Commerce Module
+{% endblock %}
+
+{% block content %}
+<div class="content-grid">
+    <!-- Platform Configuration Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-cog"></i> Platform Configuration
+        </div>
+        <div class="widget-content">
+            <form id="ecommerce-config-form">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">Shopify API Key:</label>
+                            <input type="password" class="matrix-input" id="shopify-key" placeholder="Enter Shopify API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">WooCommerce Key:</label>
+                            <input type="password" class="matrix-input" id="woo-key" placeholder="Enter WooCommerce API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Etsy API Key:</label>
+                            <input type="password" class="matrix-input" id="etsy-key" placeholder="Enter Etsy API Key">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">Amazon API Key:</label>
+                            <input type="password" class="matrix-input" id="amazon-key" placeholder="Enter Amazon API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">eBay API Key:</label>
+                            <input type="password" class="matrix-input" id="ebay-key" placeholder="Enter eBay API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Fulfillment Service:</label>
+                            <select class="matrix-input" id="fulfillment-service">
+                                <option value="">Select Fulfillment Service</option>
+                                <option value="dropshipping">Dropshipping</option>
+                                <option value="brand">Brand (Organic)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="matrix-btn">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Platform Status Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-network-wired"></i> Platform Status
+        </div>
+        <div class="widget-content" id="platform-status">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Shopify:</strong> <span id="shopify-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <p><strong>WooCommerce:</strong> <span id="woo-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <p><strong>Etsy:</strong> <span id="etsy-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Amazon:</strong> <span id="amazon-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <p><strong>eBay:</strong> <span id="ebay-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <button class="matrix-btn" onclick="checkPlatformStatus()">
+                        <i class="fas fa-refresh"></i> Refresh Status
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Management Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-boxes"></i> Product Management
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <button class="matrix-btn" onclick="createListing()">
+                    <i class="fas fa-plus"></i> Create Listing
+                </button>
+                <button class="matrix-btn" onclick="bulkUpload()">
+                    <i class="fas fa-upload"></i> Bulk Upload
+                </button>
+                <button class="matrix-btn" onclick="syncInventory()">
+                    <i class="fas fa-sync"></i> Sync Inventory
+                </button>
+            </div>
+            <div id="product-list" class="matrix-terminal" style="min-height: 200px;">
+                Product catalog will appear here when platforms are configured.
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Optimization Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-dollar-sign"></i> Pricing Optimization
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Auto-Pricing Mode:</label>
+                        <select class="matrix-input" id="pricing-mode">
+                            <option value="competitive">Competitive Pricing</option>
+                            <option value="margin">Margin-Based</option>
+                            <option value="dynamic">Dynamic Pricing</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="matrix-text">Minimum Margin (%):</label>
+                        <input type="number" class="matrix-input" id="min-margin" placeholder="20" min="0" max="100">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="runPricingOptimization()">
+                        <i class="fas fa-calculator"></i> Run Optimization
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="schedulePricing()">
+                        <i class="fas fa-clock"></i> Schedule Auto-Pricing
+                    </button>
+                </div>
+            </div>
+            <div id="pricing-results" class="matrix-terminal mt-3" style="min-height: 150px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Order Management Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-shopping-bag"></i> Order Management
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="processOrders()">
+                        <i class="fas fa-play"></i> Process Pending Orders
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="fulfillOrders()">
+                        <i class="fas fa-truck"></i> Fulfill Orders
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="updateTracking()">
+                        <i class="fas fa-map-marker"></i> Update Tracking
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="handleReturns()">
+                        <i class="fas fa-undo"></i> Handle Returns
+                    </button>
+                </div>
+            </div>
+            <div id="order-queue" class="matrix-terminal mt-3" style="min-height: 150px;">
+                No pending orders. Order queue will appear here when platforms are connected.
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Dashboard Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-chart-bar"></i> E-Commerce Analytics
+        </div>
+        <div class="widget-content" id="ecommerce-analytics">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="total-revenue">$0</h4>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="total-orders">0</h4>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="avg-order-value">$0</h4>
+                        <p>Avg Order Value</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="conversion-rate">0%</h4>
+                        <p>Conversion Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// E-Commerce Module specific functionality
+async function saveEcommerceConfig() {
+    const config = {
+        shopify: document.getElementById('shopify-key').value,
+        woocommerce: document.getElementById('woo-key').value,
+        etsy: document.getElementById('etsy-key').value,
+        amazon: document.getElementById('amazon-key').value,
+        ebay: document.getElementById('ebay-key').value,
+        fulfillment: document.getElementById('fulfillment-service').value
+    };
+    
+    alert('E-commerce configuration saved! (Backend integration required)');
+    checkPlatformStatus();
+}
+
+async function checkPlatformStatus() {
+    try {
+        const response = await fetch('/eco/platforms/status');
+        const data = await response.json();
+        
+        if (data.platforms) {
+            Object.keys(data.platforms).forEach(platform => {
+                const statusElement = document.getElementById(`${platform}-status`);
+                if (statusElement) {
+                    const status = data.platforms[platform];
+                    statusElement.className = `matrix-status matrix-status-${status === 'CONFIGURED' ? 'online' : 'offline'}`;
+                    statusElement.nextSibling.textContent = status === 'CONFIGURED' ? ' Connected' : ' Not Configured';
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Failed to check platform status:', error);
+    }
+}
+
+async function createListing() {
+    const productName = prompt('Enter product name:');
+    if (productName) {
+        try {
+            const response = await fetch('/eco/listing', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: productName })
+            });
+            const data = await response.json();
+            
+            const productList = document.getElementById('product-list');
+            if (data.error) {
+                productList.textContent = data.message;
+            } else {
+                productList.textContent = `Product "${productName}" listing created: ${JSON.stringify(data, null, 2)}`;
+            }
+        } catch (error) {
+            document.getElementById('product-list').textContent = 'Error creating listing: ' + error.message;
+        }
+    }
+}
+
+function bulkUpload() {
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.csv,.xlsx';
+    fileInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            document.getElementById('product-list').textContent = `Bulk upload file selected: ${file.name} (Processing functionality requires backend implementation)`;
+        }
+    };
+    fileInput.click();
+}
+
+async function syncInventory() {
+    try {
+        const response = await fetch('/eco/inventory/sync', { method: 'POST' });
+        const data = await response.json();
+        document.getElementById('product-list').textContent = JSON.stringify(data, null, 2);
+    } catch (error) {
+        document.getElementById('product-list').textContent = 'Inventory sync error: ' + error.message;
+    }
+}
+
+async function runPricingOptimization() {
+    const mode = document.getElementById('pricing-mode').value;
+    const minMargin = document.getElementById('min-margin').value;
+    
+    showPricingResults('Running pricing optimization...');
+    
+    try {
+        const response = await fetch('/eco/price/auto', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: mode, min_margin: minMargin })
+        });
+        const data = await response.json();
+        showPricingResults(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showPricingResults('Pricing optimization error: ' + error.message);
+    }
+}
+
+function schedulePricing() {
+    const schedule = prompt('Enter pricing schedule (e.g., "daily", "weekly"):');
+    if (schedule) {
+        showPricingResults(`Auto-pricing scheduled: ${schedule}`);
+    }
+}
+
+async function processOrders() {
+    updateOrderQueue('Processing pending orders...');
+    try {
+        const response = await fetch('/eco/orders/process', { method: 'POST' });
+        const data = await response.json();
+        updateOrderQueue(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateOrderQueue('Order processing error: ' + error.message);
+    }
+}
+
+async function fulfillOrders() {
+    updateOrderQueue('Fulfilling orders...');
+    try {
+        const response = await fetch('/eco/fulfill', { method: 'POST' });
+        const data = await response.json();
+        updateOrderQueue(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateOrderQueue('Order fulfillment error: ' + error.message);
+    }
+}
+
+function updateTracking() {
+    updateOrderQueue('Updating tracking information...');
+}
+
+function handleReturns() {
+    updateOrderQueue('Processing returns...');
+}
+
+function showPricingResults(content) {
+    const results = document.getElementById('pricing-results');
+    results.style.display = 'block';
+    results.textContent = content;
+}
+
+function updateOrderQueue(content) {
+    document.getElementById('order-queue').textContent = content;
+}
+
+// Form submission
+document.getElementById('ecommerce-config-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveEcommerceConfig();
+});
+
+// Load analytics on page load
+document.addEventListener('DOMContentLoaded', function() {
+    checkPlatformStatus();
+    
+    // Load analytics
+    fetch('/eco/analytics')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.error) {
+                // Update analytics display (mock data for now)
+                document.getElementById('total-revenue').textContent = '$' + (data.revenue || '0');
+                document.getElementById('total-orders').textContent = data.orders || '0';
+                document.getElementById('avg-order-value').textContent = '$' + (data.avg_order || '0');
+                document.getElementById('conversion-rate').textContent = (data.conversion || '0') + '%';
+            }
+        })
+        .catch(error => {
+            console.error('Failed to load analytics:', error);
+        });
+});
+</script>
+{% endblock %}

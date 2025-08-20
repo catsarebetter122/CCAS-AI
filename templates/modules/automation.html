@@ -1,0 +1,632 @@
+{% extends "base.html" %}
+
+{% block title %}Automation Blueprints - CryptoCypher Automation System{% endblock %}
+
+{% block portal_type %}Automation Blueprints{% endblock %}
+
+{% block content_title %}
+<i class="fas fa-sitemap"></i> Automation Blueprints
+{% endblock %}
+
+{% block content %}
+<div class="content-grid">
+    <!-- Workflow Configuration Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-cog"></i> Workflow Engine Configuration
+        </div>
+        <div class="widget-content">
+            <form id="automation-config-form">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">Celery Broker URL:</label>
+                            <input type="text" class="matrix-input" id="celery-broker" placeholder="redis://localhost:6379/0">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Workflow Engine API Key:</label>
+                            <input type="password" class="matrix-input" id="workflow-key" placeholder="Enter Workflow Engine API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Logging Service URL:</label>
+                            <input type="url" class="matrix-input" id="logging-url" placeholder="Enter Logging Service URL">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">WebSocket Server URL:</label>
+                            <input type="url" class="matrix-input" id="websocket-url" placeholder="ws://localhost:8080">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Max Concurrent Jobs:</label>
+                            <input type="number" class="matrix-input" id="max-jobs" placeholder="10" min="1" max="100">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Job Timeout (seconds):</label>
+                            <input type="number" class="matrix-input" id="job-timeout" placeholder="3600" min="60">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="matrix-btn">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Blueprint Management Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-blueprint"></i> Blueprint Management
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="createBlueprint()">
+                        <i class="fas fa-plus"></i> Create New Blueprint
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="importBlueprint()">
+                        <i class="fas fa-file-import"></i> Import Blueprint
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="validateBlueprint()">
+                        <i class="fas fa-check-circle"></i> Validate Blueprint
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="refreshBlueprints()">
+                        <i class="fas fa-refresh"></i> Refresh List
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="exportBlueprint()">
+                        <i class="fas fa-download"></i> Export Blueprint
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="duplicateBlueprint()">
+                        <i class="fas fa-copy"></i> Duplicate Blueprint
+                    </button>
+                </div>
+            </div>
+            <div id="blueprint-list" class="matrix-terminal mt-3" style="min-height: 250px;">
+                Blueprint list will appear here when workflow engine is configured.
+            </div>
+        </div>
+    </div>
+
+    <!-- Blueprint Designer Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-project-diagram"></i> Blueprint Designer
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <label class="matrix-text">Blueprint Name:</label>
+                <input type="text" class="matrix-input" id="blueprint-name" placeholder="Enter blueprint name">
+            </div>
+            <div class="mb-3">
+                <label class="matrix-text">Blueprint Description:</label>
+                <textarea class="matrix-input" id="blueprint-description" rows="3" placeholder="Describe what this blueprint does..."></textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Workflow Type:</label>
+                        <select class="matrix-input" id="workflow-type">
+                            <option value="sequential">Sequential</option>
+                            <option value="parallel">Parallel</option>
+                            <option value="conditional">Conditional</option>
+                            <option value="loop">Loop</option>
+                            <option value="dag">DAG (Directed Acyclic Graph)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Priority Level:</label>
+                        <select class="matrix-input" id="priority-level">
+                            <option value="low">Low</option>
+                            <option value="normal">Normal</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="matrix-text">Blueprint JSON Schema:</label>
+                <textarea class="matrix-input" id="blueprint-schema" rows="8" placeholder='{\n  "steps": [],\n  "connectors": [],\n  "secrets": []\n}'></textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="saveBlueprint()">
+                        <i class="fas fa-save"></i> Save Blueprint
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="testBlueprint()">
+                        <i class="fas fa-play"></i> Test Blueprint
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="validateSchema()">
+                        <i class="fas fa-shield-alt"></i> Validate Schema
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="clearDesigner()">
+                        <i class="fas fa-eraser"></i> Clear Designer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Execution Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-play"></i> Job Execution Control
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Select Blueprint:</label>
+                        <select class="matrix-input" id="execution-blueprint">
+                            <option value="">Select a blueprint to execute</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="matrix-text">Execution Parameters:</label>
+                        <textarea class="matrix-input" id="execution-params" rows="4" placeholder='{\n  "param1": "value1",\n  "param2": "value2"\n}'></textarea>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="executeBlueprint()">
+                        <i class="fas fa-rocket"></i> Execute Blueprint
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="scheduleExecution()">
+                        <i class="fas fa-calendar"></i> Schedule Execution
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="stopExecution()">
+                        <i class="fas fa-stop"></i> Stop Execution
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="retryFailedJobs()">
+                        <i class="fas fa-redo"></i> Retry Failed Jobs
+                    </button>
+                </div>
+            </div>
+            <div id="execution-status" class="matrix-terminal mt-3" style="min-height: 150px;">
+                Job execution status will appear here...
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Job Monitoring Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-monitor-heart-rate"></i> Live Job Monitoring
+        </div>
+        <div class="widget-content">
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="active-jobs">0</h4>
+                        <p>Active Jobs</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="completed-jobs">0</h4>
+                        <p>Completed</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="failed-jobs">0</h4>
+                        <p>Failed</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="queued-jobs">0</h4>
+                        <p>Queued</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <button class="matrix-btn" onclick="refreshJobStatus()">
+                    <i class="fas fa-refresh"></i> Refresh Status
+                </button>
+                <button class="matrix-btn" onclick="clearCompletedJobs()">
+                    <i class="fas fa-trash"></i> Clear Completed
+                </button>
+                <button class="matrix-btn" onclick="exportJobLogs()">
+                    <i class="fas fa-download"></i> Export Logs
+                </button>
+            </div>
+            <div id="job-monitor" class="matrix-terminal" style="min-height: 200px;">
+                Real-time job monitoring requires WebSocket connection...
+            </div>
+        </div>
+    </div>
+
+    <!-- Connector Management Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-plug"></i> Connector Management
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="listConnectors()">
+                        <i class="fas fa-list"></i> List Available Connectors
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="testConnector()">
+                        <i class="fas fa-vial"></i> Test Connector
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="addConnector()">
+                        <i class="fas fa-plus"></i> Add Custom Connector
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="configureConnector()">
+                        <i class="fas fa-cog"></i> Configure Connector
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="updateConnector()">
+                        <i class="fas fa-sync"></i> Update Connector
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="removeConnector()">
+                        <i class="fas fa-trash"></i> Remove Connector
+                    </button>
+                </div>
+            </div>
+            <div id="connector-list" class="matrix-terminal mt-3" style="min-height: 200px;">
+                Connector registry will appear here when workflow engine is configured.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Automation Blueprints specific functionality
+async function saveAutomationConfig() {
+    const config = {
+        celery: document.getElementById('celery-broker').value,
+        workflow: document.getElementById('workflow-key').value,
+        logging: document.getElementById('logging-url').value,
+        websocket: document.getElementById('websocket-url').value,
+        maxJobs: document.getElementById('max-jobs').value,
+        timeout: document.getElementById('job-timeout').value
+    };
+    
+    alert('Automation configuration saved! (Backend integration required)');
+}
+
+async function createBlueprint() {
+    const name = prompt('Enter blueprint name:');
+    if (name) {
+        document.getElementById('blueprint-name').value = name;
+        updateBlueprintList(`Creating new blueprint: ${name}`);
+    }
+}
+
+function importBlueprint() {
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.json';
+    fileInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const blueprint = JSON.parse(e.target.result);
+                    document.getElementById('blueprint-schema').value = JSON.stringify(blueprint, null, 2);
+                    updateBlueprintList(`Blueprint imported: ${file.name}`);
+                } catch (error) {
+                    alert('Invalid JSON file');
+                }
+            };
+            reader.readAsText(file);
+        }
+    };
+    fileInput.click();
+}
+
+function validateBlueprint() {
+    const schema = document.getElementById('blueprint-schema').value;
+    try {
+        JSON.parse(schema);
+        updateBlueprintList('Blueprint schema is valid JSON');
+    } catch (error) {
+        updateBlueprintList('Blueprint schema validation failed: ' + error.message);
+    }
+}
+
+async function refreshBlueprints() {
+    updateBlueprintList('Refreshing blueprint list...');
+    
+    try {
+        const response = await fetch('/other/blueprints');
+        const data = await response.json();
+        updateBlueprintList(JSON.stringify(data, null, 2));
+        
+        // Update execution dropdown
+        const select = document.getElementById('execution-blueprint');
+        select.innerHTML = '<option value="">Select a blueprint to execute</option>';
+        if (data.blueprints && data.blueprints.length > 0) {
+            data.blueprints.forEach(blueprint => {
+                const option = document.createElement('option');
+                option.value = blueprint.id;
+                option.textContent = blueprint.name;
+                select.appendChild(option);
+            });
+        }
+    } catch (error) {
+        updateBlueprintList('Failed to refresh blueprints: ' + error.message);
+    }
+}
+
+function exportBlueprint() {
+    const schema = document.getElementById('blueprint-schema').value;
+    const name = document.getElementById('blueprint-name').value || 'blueprint';
+    
+    if (schema.trim()) {
+        const blob = new Blob([schema], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${name}.json`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    } else {
+        alert('No blueprint to export');
+    }
+}
+
+function duplicateBlueprint() {
+    const schema = document.getElementById('blueprint-schema').value;
+    const name = document.getElementById('blueprint-name').value;
+    
+    if (schema.trim()) {
+        document.getElementById('blueprint-name').value = name + ' (Copy)';
+        updateBlueprintList(`Blueprint duplicated: ${name} (Copy)`);
+    } else {
+        alert('No blueprint to duplicate');
+    }
+}
+
+async function saveBlueprint() {
+    const name = document.getElementById('blueprint-name').value;
+    const description = document.getElementById('blueprint-description').value;
+    const schema = document.getElementById('blueprint-schema').value;
+    const type = document.getElementById('workflow-type').value;
+    const priority = document.getElementById('priority-level').value;
+    
+    if (!name.trim() || !schema.trim()) {
+        alert('Please enter blueprint name and schema');
+        return;
+    }
+    
+    try {
+        JSON.parse(schema); // Validate JSON
+        
+        const response = await fetch('/other/blueprints', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: name,
+                description: description,
+                schema: JSON.parse(schema),
+                type: type,
+                priority: priority
+            })
+        });
+        
+        const data = await response.json();
+        updateBlueprintList(`Blueprint saved: ${JSON.stringify(data, null, 2)}`);
+    } catch (error) {
+        updateBlueprintList('Save blueprint error: ' + error.message);
+    }
+}
+
+function testBlueprint() {
+    const schema = document.getElementById('blueprint-schema').value;
+    if (schema.trim()) {
+        updateBlueprintList('Testing blueprint schema...');
+    } else {
+        alert('No blueprint to test');
+    }
+}
+
+function validateSchema() {
+    const schema = document.getElementById('blueprint-schema').value;
+    try {
+        const parsed = JSON.parse(schema);
+        const hasSteps = parsed.steps && Array.isArray(parsed.steps);
+        const hasConnectors = parsed.connectors && Array.isArray(parsed.connectors);
+        const hasSecrets = parsed.secrets && Array.isArray(parsed.secrets);
+        
+        let validation = 'Schema validation results:\n';
+        validation += `- Steps array: ${hasSteps ? 'Valid' : 'Missing or invalid'}\n`;
+        validation += `- Connectors array: ${hasConnectors ? 'Valid' : 'Missing or invalid'}\n`;
+        validation += `- Secrets array: ${hasSecrets ? 'Valid' : 'Missing or invalid'}\n`;
+        
+        updateBlueprintList(validation);
+    } catch (error) {
+        updateBlueprintList('Schema validation failed: ' + error.message);
+    }
+}
+
+function clearDesigner() {
+    if (confirm('Clear all blueprint designer fields?')) {
+        document.getElementById('blueprint-name').value = '';
+        document.getElementById('blueprint-description').value = '';
+        document.getElementById('blueprint-schema').value = '{\n  "steps": [],\n  "connectors": [],\n  "secrets": []\n}';
+        document.getElementById('workflow-type').value = 'sequential';
+        document.getElementById('priority-level').value = 'normal';
+    }
+}
+
+async function executeBlueprint() {
+    const blueprintId = document.getElementById('execution-blueprint').value;
+    const params = document.getElementById('execution-params').value;
+    
+    if (!blueprintId) {
+        alert('Please select a blueprint to execute');
+        return;
+    }
+    
+    updateExecutionStatus('Starting blueprint execution...');
+    
+    try {
+        const response = await fetch('/other/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                blueprint_id: blueprintId,
+                parameters: params ? JSON.parse(params) : {}
+            })
+        });
+        
+        const data = await response.json();
+        updateExecutionStatus(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateExecutionStatus('Execution error: ' + error.message);
+    }
+}
+
+function scheduleExecution() {
+    const schedule = prompt('Enter schedule (cron format or datetime):');
+    if (schedule) {
+        updateExecutionStatus(`Blueprint scheduled: ${schedule}`);
+    }
+}
+
+function stopExecution() {
+    updateExecutionStatus('Stopping current execution...');
+}
+
+function retryFailedJobs() {
+    updateExecutionStatus('Retrying failed jobs...');
+}
+
+async function refreshJobStatus() {
+    updateJobMonitor('Refreshing job status...');
+    
+    try {
+        const response = await fetch('/other/logs');
+        const data = await response.json();
+        updateJobMonitor(JSON.stringify(data, null, 2));
+        
+        // Update job counters (mock data for now)
+        document.getElementById('active-jobs').textContent = data.active || '0';
+        document.getElementById('completed-jobs').textContent = data.completed || '0';
+        document.getElementById('failed-jobs').textContent = data.failed || '0';
+        document.getElementById('queued-jobs').textContent = data.queued || '0';
+    } catch (error) {
+        updateJobMonitor('Job status refresh error: ' + error.message);
+    }
+}
+
+function clearCompletedJobs() {
+    updateJobMonitor('Clearing completed jobs...');
+}
+
+function exportJobLogs() {
+    updateJobMonitor('Exporting job logs...');
+}
+
+async function listConnectors() {
+    updateConnectorList('Loading available connectors...');
+    
+    try {
+        const response = await fetch('/automation/connectors');
+        const data = await response.json();
+        updateConnectorList(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateConnectorList('Connector list error: ' + error.message);
+    }
+}
+
+function testConnector() {
+    const connectorType = prompt('Enter connector type to test:');
+    if (connectorType) {
+        updateConnectorList(`Testing ${connectorType} connector...`);
+    }
+}
+
+function addConnector() {
+    const connectorConfig = prompt('Enter connector configuration (JSON):');
+    if (connectorConfig) {
+        try {
+            JSON.parse(connectorConfig);
+            updateConnectorList(`Adding custom connector: ${connectorConfig}`);
+        } catch (error) {
+            alert('Invalid JSON configuration');
+        }
+    }
+}
+
+function configureConnector() {
+    updateConnectorList('Opening connector configuration...');
+}
+
+function updateConnector() {
+    updateConnectorList('Updating connector...');
+}
+
+function removeConnector() {
+    const connectorId = prompt('Enter connector ID to remove:');
+    if (connectorId && confirm('Remove this connector?')) {
+        updateConnectorList(`Removing connector: ${connectorId}`);
+    }
+}
+
+function updateBlueprintList(content) {
+    document.getElementById('blueprint-list').textContent = content;
+}
+
+function updateExecutionStatus(content) {
+    document.getElementById('execution-status').textContent = content;
+}
+
+function updateJobMonitor(content) {
+    document.getElementById('job-monitor').textContent = content;
+}
+
+function updateConnectorList(content) {
+    document.getElementById('connector-list').textContent = content;
+}
+
+// Form submission
+document.getElementById('automation-config-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveAutomationConfig();
+});
+
+// WebSocket connection for real-time job monitoring
+function connectWebSocket() {
+    const wsUrl = document.getElementById('websocket-url').value;
+    if (wsUrl && wsUrl.trim()) {
+        // WebSocket implementation would go here
+        updateJobMonitor('WebSocket connection attempted (requires backend implementation)');
+    }
+}
+
+// Load data on page load
+document.addEventListener('DOMContentLoaded', function() {
+    refreshBlueprints();
+    refreshJobStatus();
+    listConnectors();
+    
+    // Set default blueprint schema
+    const defaultSchema = {
+        "steps": [],
+        "connectors": [],
+        "secrets": []
+    };
+    document.getElementById('blueprint-schema').value = JSON.stringify(defaultSchema, null, 2);
+});
+
+// Auto-refresh job monitoring every 10 seconds
+setInterval(function() {
+    if (document.getElementById('celery-broker').value.trim()) {
+        refreshJobStatus();
+    }
+}, 10000);
+</script>
+{% endblock %}

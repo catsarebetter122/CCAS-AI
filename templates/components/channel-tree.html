@@ -1,0 +1,33 @@
+<!-- Channel Tree Component -->
+<div class="channel-tree-header">
+    <h4 class="channel-tree-title">
+        <i class="fas fa-sitemap"></i> Channel Tree
+    </h4>
+</div>
+
+<div class="channel-tree">
+    <!-- Channels will be dynamically loaded -->
+    <div class="matrix-alert matrix-alert-warning" style="margin: 1rem; font-size: 0.8rem;">
+        <i class="fas fa-broadcast-tower"></i>
+        <strong>Channels Loading...</strong><br>
+        Channel tree will populate when external automation services are configured.
+    </div>
+</div>
+
+<!-- Channel tree loading/error states handled by JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Default fallback content is shown above
+    // Real channel data will be loaded by campus-nav.js
+    
+    // Add responsive channel tree toggle for mobile
+    const treeHeader = document.querySelector('.channel-tree-header');
+    if (treeHeader && window.innerWidth <= 768) {
+        treeHeader.style.cursor = 'pointer';
+        treeHeader.addEventListener('click', function() {
+            const tree = document.querySelector('.channel-tree');
+            tree.style.display = tree.style.display === 'none' ? 'block' : 'none';
+        });
+    }
+});
+</script>

@@ -1,0 +1,61 @@
+YouTube Module (multi-channel: 16+ channels supported)
+
+Settings: channel keys/tokens per org & channel.
+
+Analytics: GET /yt/analytics/{channelId} (schema for real YouTube metrics)
+
+Content:
+
+POST /yt/ideas (topic ideation)
+
+POST /yt/title, POST /yt/description, POST /yt/tags
+
+Script: POST /yt/script (supports outlines, beats, duration target up to 2h)
+
+Voice/Audio: POST /yt/voice (TTS adapter interface)
+
+Edit/Assemble: job pipeline POST /yt/render (FFmpeg pipeline, scenes, b-roll, subtitles); export to S3.
+
+Thumbnail: POST /yt/thumbnail (generator adapter)
+
+Upload: POST /yt/upload (publish/schedule; adapter interface)
+
+Jobs: create Celery chains; stream progress via /ws/logs.
+
+E-Commerce Module
+
+Modes: Dropshipping and Brand (“organic”).
+
+Catalog: products, variants, inventory, pricing, media.
+
+Storefront connectors (adapters): Shopify, Woo, Etsy, Amazon, eBay (all NOT_CONFIGURED until keys).
+
+Ops: POST /eco/listing, POST /eco/fulfill, POST /eco/price/auto, GET /eco/analytics
+
+Payments use global payment adapters.
+
+AI Agency (App/Website/Software Builder)
+
+Generators: POST /agency/app, POST /agency/site, POST /agency/software → returns scaffolds (zip) + repo bootstrap.
+
+Spec intake: POST /agency/spec (requirements → plan → tasks).
+
+Deploy: adapters for Vercel, Replit, Docker target.
+
+Billing per project with usage meters.
+
+Research (Institutes)
+
+POST /research/query (deep literature plan → retrievers/adapters), POST /research/report (structured PDF/HTML export), citations & notebook store.
+
+Adapters for Semantic Scholar/CrossRef/ArXiv etc. (NOT_CONFIGURED until keys).
+
+Copywriting
+
+POST /copy/landing, /copy/email, /copy/ad, /copy/seo-brief with tone/brand controls and review workflow.
+
+Other (Arbitrary Niche Automation)
+
+/other/blueprints (create/list), /other/run (execute blueprint as Celery DAG), /other/logs.
+
+Blueprint JSON schema with steps, connectors, secrets mapping.

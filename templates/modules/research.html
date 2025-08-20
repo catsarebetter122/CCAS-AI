@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+
+{% block title %}Research Institute - CryptoCypher Automation System{% endblock %}
+
+{% block portal_type %}Research Institute{% endblock %}
+
+{% block content_title %}
+<i class="fas fa-microscope"></i> Research Institute
+{% endblock %}
+
+{% block content %}
+<div class="content-grid">
+    <!-- Research Database Configuration Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-database"></i> Research Database Configuration
+        </div>
+        <div class="widget-content">
+            <form id="research-config-form">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">Semantic Scholar API Key:</label>
+                            <input type="password" class="matrix-input" id="semantic-key" placeholder="Enter Semantic Scholar API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">CrossRef API Key:</label>
+                            <input type="password" class="matrix-input" id="crossref-key" placeholder="Enter CrossRef API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">ArXiv API Key:</label>
+                            <input type="password" class="matrix-input" id="arxiv-key" placeholder="Enter ArXiv API Key">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">PubMed API Key:</label>
+                            <input type="password" class="matrix-input" id="pubmed-key" placeholder="Enter PubMed API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Report Generator API Key:</label>
+                            <input type="password" class="matrix-input" id="report-key" placeholder="Enter Report Generator API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Research Database URL:</label>
+                            <input type="url" class="matrix-input" id="research-db-url" placeholder="Enter Research Database URL">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="matrix-btn">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Adapter Status Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-plug"></i> Research Adapter Status
+        </div>
+        <div class="widget-content" id="adapter-status">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Semantic Scholar:</strong> <span id="semantic-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <p><strong>CrossRef:</strong> <span id="crossref-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <p><strong>ArXiv:</strong> <span id="arxiv-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>PubMed:</strong> <span id="pubmed-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <p><strong>IEEE Xplore:</strong> <span id="ieee-status" class="matrix-status matrix-status-offline"></span> Not Configured</p>
+                    <button class="matrix-btn" onclick="checkAdapterStatus()">
+                        <i class="fas fa-refresh"></i> Refresh Status
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Literature Query Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-search"></i> Literature Query & Research
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <label class="matrix-text">Research Query:</label>
+                <textarea class="matrix-input" id="research-query" rows="4" placeholder="Enter your research query, keywords, or topic..."></textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Search Scope:</label>
+                        <select class="matrix-input" id="search-scope">
+                            <option value="all">All Databases</option>
+                            <option value="semantic">Semantic Scholar</option>
+                            <option value="crossref">CrossRef</option>
+                            <option value="arxiv">ArXiv</option>
+                            <option value="pubmed">PubMed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Publication Year Range:</label>
+                        <input type="text" class="matrix-input" id="year-range" placeholder="e.g., 2020-2024">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="executeQuery()">
+                        <i class="fas fa-play"></i> Execute Query
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="planResearch()">
+                        <i class="fas fa-project-diagram"></i> Generate Research Plan
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="saveQuery()">
+                        <i class="fas fa-bookmark"></i> Save Query
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="loadSavedQuery()">
+                        <i class="fas fa-folder-open"></i> Load Saved Query
+                    </button>
+                </div>
+            </div>
+            <div id="query-results" class="matrix-terminal mt-3" style="min-height: 300px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Report Generation Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-file-pdf"></i> Report Generation
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Report Title:</label>
+                        <input type="text" class="matrix-input" id="report-title" placeholder="Enter report title">
+                    </div>
+                    <div class="mb-3">
+                        <label class="matrix-text">Report Format:</label>
+                        <select class="matrix-input" id="report-format">
+                            <option value="pdf">PDF</option>
+                            <option value="html">HTML</option>
+                            <option value="docx">Word Document</option>
+                            <option value="latex">LaTeX</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="matrix-text">Citation Style:</label>
+                        <select class="matrix-input" id="citation-style">
+                            <option value="apa">APA</option>
+                            <option value="mla">MLA</option>
+                            <option value="chicago">Chicago</option>
+                            <option value="ieee">IEEE</option>
+                            <option value="harvard">Harvard</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="matrix-text">Include Abstracts:</label>
+                        <input type="checkbox" id="include-abstracts" class="matrix-input" style="width: auto;">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="generateReport()">
+                        <i class="fas fa-file-alt"></i> Generate Report
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="previewReport()">
+                        <i class="fas fa-eye"></i> Preview Report
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="downloadReport()">
+                        <i class="fas fa-download"></i> Download Report
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="shareReport()">
+                        <i class="fas fa-share"></i> Share Report
+                    </button>
+                </div>
+            </div>
+            <div id="report-status" class="matrix-terminal mt-3" style="min-height: 150px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Citation Management Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-quote-right"></i> Citation Management
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <button class="matrix-btn" onclick="manageCitations()">
+                    <i class="fas fa-list"></i> Manage Citations
+                </button>
+                <button class="matrix-btn" onclick="importCitations()">
+                    <i class="fas fa-file-import"></i> Import Citations
+                </button>
+                <button class="matrix-btn" onclick="exportCitations()">
+                    <i class="fas fa-file-export"></i> Export Citations
+                </button>
+            </div>
+            <div id="citation-library" class="matrix-terminal" style="min-height: 200px;">
+                Citation library will appear here when research database is configured.
+            </div>
+        </div>
+    </div>
+
+    <!-- Research Notebook Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-book"></i> Research Notebook
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <label class="matrix-text">Research Notes:</label>
+                <textarea class="matrix-input" id="research-notes" rows="8" placeholder="Enter your research notes, methodology, observations..."></textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="saveNotes()">
+                        <i class="fas fa-save"></i> Save Notes
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="loadNotes()">
+                        <i class="fas fa-folder-open"></i> Load Notes
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="exportNotebook()">
+                        <i class="fas fa-download"></i> Export Notebook
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="shareNotebook()">
+                        <i class="fas fa-share-alt"></i> Share Notebook
+                    </button>
+                </div>
+            </div>
+            <div id="notebook-status" class="mt-3 matrix-text small">
+                Auto-save: Enabled | Last saved: Never
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Research Institute specific functionality
+async function saveResearchConfig() {
+    const config = {
+        semantic: document.getElementById('semantic-key').value,
+        crossref: document.getElementById('crossref-key').value,
+        arxiv: document.getElementById('arxiv-key').value,
+        pubmed: document.getElementById('pubmed-key').value,
+        report: document.getElementById('report-key').value,
+        database: document.getElementById('research-db-url').value
+    };
+    
+    alert('Research configuration saved! (Backend integration required)');
+    checkAdapterStatus();
+}
+
+async function checkAdapterStatus() {
+    try {
+        const response = await fetch('/research/adapters/status');
+        const data = await response.json();
+        
+        if (data.adapters) {
+            Object.keys(data.adapters).forEach(adapter => {
+                const statusElement = document.getElementById(`${adapter}-status`);
+                if (statusElement) {
+                    const status = data.adapters[adapter];
+                    statusElement.className = `matrix-status matrix-status-${status === 'CONFIGURED' ? 'online' : 'offline'}`;
+                    statusElement.nextSibling.textContent = status === 'CONFIGURED' ? ' Connected' : ' Not Configured';
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Failed to check adapter status:', error);
+    }
+}
+
+async function executeQuery() {
+    const query = document.getElementById('research-query').value;
+    const scope = document.getElementById('search-scope').value;
+    const yearRange = document.getElementById('year-range').value;
+    
+    if (!query.trim()) {
+        alert('Please enter a research query');
+        return;
+    }
+    
+    showQueryResults('Executing research query...');
+    
+    try {
+        const response = await fetch('/research/query', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                query: query, 
+                scope: scope, 
+                year_range: yearRange 
+            })
+        });
+        const data = await response.json();
+        showQueryResults(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showQueryResults('Query execution error: ' + error.message);
+    }
+}
+
+function planResearch() {
+    const query = document.getElementById('research-query').value;
+    if (!query.trim()) {
+        alert('Please enter a research query first');
+        return;
+    }
+    
+    showQueryResults('Generating research plan...');
+}
+
+function saveQuery() {
+    const query = document.getElementById('research-query').value;
+    if (query.trim()) {
+        localStorage.setItem('saved_research_query', query);
+        alert('Query saved locally');
+    }
+}
+
+function loadSavedQuery() {
+    const savedQuery = localStorage.getItem('saved_research_query');
+    if (savedQuery) {
+        document.getElementById('research-query').value = savedQuery;
+    } else {
+        alert('No saved query found');
+    }
+}
+
+async function generateReport() {
+    const title = document.getElementById('report-title').value;
+    const format = document.getElementById('report-format').value;
+    const citationStyle = document.getElementById('citation-style').value;
+    const includeAbstracts = document.getElementById('include-abstracts').checked;
+    
+    if (!title.trim()) {
+        alert('Please enter a report title');
+        return;
+    }
+    
+    showReportStatus('Generating structured report...');
+    
+    try {
+        const response = await fetch('/research/report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title: title,
+                format: format,
+                citation_style: citationStyle,
+                include_abstracts: includeAbstracts
+            })
+        });
+        const data = await response.json();
+        showReportStatus(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showReportStatus('Report generation error: ' + error.message);
+    }
+}
+
+function previewReport() {
+    showReportStatus('Generating report preview...');
+}
+
+function downloadReport() {
+    showReportStatus('Preparing report download...');
+}
+
+function shareReport() {
+    showReportStatus('Generating share link...');
+}
+
+async function manageCitations() {
+    try {
+        const response = await fetch('/research/citations');
+        const data = await response.json();
+        updateCitationLibrary(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateCitationLibrary('Citation management error: ' + error.message);
+    }
+}
+
+function importCitations() {
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.bib,.ris,.json';
+    fileInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            updateCitationLibrary(`Citation file imported: ${file.name} (Processing requires backend implementation)`);
+        }
+    };
+    fileInput.click();
+}
+
+function exportCitations() {
+    updateCitationLibrary('Exporting citations...');
+}
+
+function saveNotes() {
+    const notes = document.getElementById('research-notes').value;
+    localStorage.setItem('research_notes', notes);
+    updateNotebookStatus('Notes saved locally | Last saved: ' + new Date().toLocaleTimeString());
+}
+
+function loadNotes() {
+    const savedNotes = localStorage.getItem('research_notes');
+    if (savedNotes) {
+        document.getElementById('research-notes').value = savedNotes;
+        updateNotebookStatus('Notes loaded | Last loaded: ' + new Date().toLocaleTimeString());
+    } else {
+        alert('No saved notes found');
+    }
+}
+
+function exportNotebook() {
+    const notes = document.getElementById('research-notes').value;
+    const blob = new Blob([notes], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'research-notebook.txt';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function shareNotebook() {
+    updateNotebookStatus('Generating notebook share link...');
+}
+
+function showQueryResults(content) {
+    const results = document.getElementById('query-results');
+    results.style.display = 'block';
+    results.textContent = content;
+}
+
+function showReportStatus(content) {
+    const status = document.getElementById('report-status');
+    status.style.display = 'block';
+    status.textContent = content;
+}
+
+function updateCitationLibrary(content) {
+    document.getElementById('citation-library').textContent = content;
+}
+
+function updateNotebookStatus(status) {
+    document.getElementById('notebook-status').textContent = 'Auto-save: Enabled | ' + status;
+}
+
+// Form submission
+document.getElementById('research-config-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveResearchConfig();
+});
+
+// Auto-save notes every 30 seconds
+setInterval(function() {
+    const notes = document.getElementById('research-notes').value;
+    if (notes.trim()) {
+        localStorage.setItem('research_notes', notes);
+        updateNotebookStatus('Auto-saved: ' + new Date().toLocaleTimeString());
+    }
+}, 30000);
+
+// Load data on page load
+document.addEventListener('DOMContentLoaded', function() {
+    checkAdapterStatus();
+    loadNotes();
+});
+</script>
+{% endblock %}

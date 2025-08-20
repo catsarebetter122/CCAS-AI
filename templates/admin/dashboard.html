@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Portal - CryptoCypher Automation System{% endblock %}
+
+{% block portal_type %}Admin{% endblock %}
+
+{% block content_title %}
+<i class="fas fa-cogs"></i> System Administration
+{% endblock %}
+
+{% block content %}
+<div class="content-grid">
+    <!-- System Status Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-server"></i> System Status
+        </div>
+        <div class="widget-content" id="system-status">
+            <div class="layout-loading">
+                <div class="matrix-spinner"></div>
+                <span>Loading system status...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Metrics Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-chart-line"></i> Real-time Metrics
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>CPU Usage:</strong>
+                    <span id="cpu-usage" class="matrix-text">--</span>
+                </div>
+                <div class="col-md-6">
+                    <strong>Load Average:</strong>
+                    <span id="load-average" class="matrix-text">--</span>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <strong>System Uptime:</strong>
+                    <span id="uptime" class="matrix-text">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Automation Controls Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-robot"></i> Automation Controls
+        </div>
+        <div class="widget-content" id="automation-controls">
+            <div class="layout-loading">
+                <div class="matrix-spinner"></div>
+                <span>Loading automation controls...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Health Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-heartbeat"></i> Service Health
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>Automation:</strong>
+                    <span id="automation-status" class="matrix-status matrix-status-offline" title="Automation service status"></span>
+                </div>
+                <div class="col-md-6">
+                    <strong>Monitoring:</strong>
+                    <span id="monitoring-status" class="matrix-status matrix-status-offline" title="Monitoring service status"></span>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-6">
+                    <strong>System Control:</strong>
+                    <span id="system_control-status" class="matrix-status matrix-status-offline" title="System control service status"></span>
+                </div>
+                <div class="col-md-6">
+                    <strong>Client API:</strong>
+                    <span id="client-status" class="matrix-status matrix-status-offline" title="Client API service status"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Commands Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-terminal"></i> System Commands
+        </div>
+        <div class="widget-content">
+            <button class="matrix-btn mb-2" onclick="executeSystemCommand()">
+                <i class="fas fa-play"></i> Execute System Check
+            </button>
+            <button class="matrix-btn mb-2" onclick="refreshSystemStatus()">
+                <i class="fas fa-refresh"></i> Refresh Status
+            </button>
+            <div id="command-output" class="matrix-terminal mt-3" style="min-height: 100px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- External Data Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-database"></i> External Data Sources
+        </div>
+        <div class="widget-content" id="automation-data">
+            <div class="matrix-alert matrix-alert-warning">
+                External automation data will appear here when services are configured.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Admin-specific functionality
+async function refreshSystemStatus() {
+    const statusContainer = document.getElementById('system-status');
+    statusContainer.innerHTML = '<div class="layout-loading"><div class="matrix-spinner"></div><span>Refreshing...</span></div>';
+    
+    try {
+        const response = await fetch('/admin/system-status');
+        const data = await response.json();
+        
+        if (response.ok) {
+            displaySystemStatus(data);
+        } else {
+            throw new Error(data.message || 'Failed to fetch system status');
+        }
+    } catch (error) {
+        statusContainer.innerHTML = `
+            <div class="matrix-alert matrix-alert-error">
+                <strong>Status Error:</strong> ${error.message}
+            </div>
+        `;
+    }
+}
+
+function displaySystemStatus(data) {
+    const statusContainer = document.getElementById('system-status');
+    statusContainer.innerHTML = `
+        <div class="matrix-terminal">
+            <strong>Timestamp:</strong> ${data.timestamp}
+            <br><strong>CPU Cores:</strong> ${data.cpu.core_count}
+            <br><strong>Memory Total:</strong> ${data.memory.total_gb} GB
+            <br><strong>Memory Used:</strong> ${data.memory.used_gb} GB (${data.memory.percent_used}%)
+            <br><strong>Disk Usage:</strong> ${data.disk.used_gb}/${data.disk.total_gb} GB (${data.disk.percent_used}%)
+            <br><strong>Active Processes:</strong> ${data.processes.total_count}
+            <br><strong>Network Sent:</strong> ${Math.round(data.network.bytes_sent / 1024 / 1024)} MB
+            <br><strong>Network Received:</strong> ${Math.round(data.network.bytes_received / 1024 / 1024)} MB
+        </div>
+    `;
+}
+
+async function executeSystemCommand() {
+    const outputContainer = document.getElementById('command-output');
+    outputContainer.style.display = 'block';
+    outputContainer.innerHTML = 'Executing system command...';
+    
+    try {
+        const response = await fetch('/admin/execute-command', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            outputContainer.innerHTML = `Command executed successfully:\n${JSON.stringify(result, null, 2)}`;
+        } else {
+            throw new Error(result.message || 'Command execution failed');
+        }
+    } catch (error) {
+        outputContainer.innerHTML = `Command execution error: ${error.message}`;
+        applyMatrixGlitch(outputContainer);
+    }
+}
+
+async function loadAutomationControls() {
+    const controlsContainer = document.getElementById('automation-controls');
+    
+    try {
+        const response = await fetch('/admin/automation-controls');
+        const data = await response.json();
+        
+        if (response.ok) {
+            controlsContainer.innerHTML = `
+                <div class="matrix-terminal">
+                    ${JSON.stringify(data, null, 2)}
+                </div>
+            `;
+        } else {
+            throw new Error(data.message || 'Failed to load automation controls');
+        }
+    } catch (error) {
+        controlsContainer.innerHTML = `
+            <div class="matrix-alert matrix-alert-error">
+                <strong>Controls Error:</strong> ${error.message}
+            </div>
+        `;
+    }
+}
+
+// Initialize admin dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    // Load initial data
+    refreshSystemStatus();
+    loadAutomationControls();
+    
+    // Set up periodic refreshes
+    setInterval(refreshSystemStatus, 30000); // Refresh every 30 seconds
+});
+</script>
+{% endblock %}

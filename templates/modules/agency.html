@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+
+{% block title %}AI Agency Builder - CryptoCypher Automation System{% endblock %}
+
+{% block portal_type %}AI Agency Builder{% endblock %}
+
+{% block content_title %}
+<i class="fas fa-code"></i> AI Agency Builder
+{% endblock %}
+
+{% block content %}
+<div class="content-grid">
+    <!-- Configuration Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-cog"></i> Development Platform Configuration
+        </div>
+        <div class="widget-content">
+            <form id="agency-config-form">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">Code Generation API Key:</label>
+                            <input type="password" class="matrix-input" id="codegen-key" placeholder="Enter Code Generation API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Vercel API Key:</label>
+                            <input type="password" class="matrix-input" id="vercel-key" placeholder="Enter Vercel API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Replit API Key:</label>
+                            <input type="password" class="matrix-input" id="replit-key" placeholder="Enter Replit API Key">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="matrix-text">Docker Registry Key:</label>
+                            <input type="password" class="matrix-input" id="docker-key" placeholder="Enter Docker Registry Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Spec Processor API Key:</label>
+                            <input type="password" class="matrix-input" id="spec-key" placeholder="Enter Spec Processor API Key">
+                        </div>
+                        <div class="mb-3">
+                            <label class="matrix-text">Billing Tracker URL:</label>
+                            <input type="url" class="matrix-input" id="billing-url" placeholder="Enter Usage Tracking URL">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="matrix-btn">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Project Generation Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-magic"></i> Project Generation
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-4">
+                    <button class="matrix-btn mb-3 w-100" onclick="generateApp()">
+                        <i class="fas fa-mobile-alt"></i> Generate App
+                    </button>
+                    <p class="matrix-text small">Create mobile/web application scaffolds with modern frameworks</p>
+                </div>
+                <div class="col-md-4">
+                    <button class="matrix-btn mb-3 w-100" onclick="generateWebsite()">
+                        <i class="fas fa-globe"></i> Generate Website
+                    </button>
+                    <p class="matrix-text small">Build responsive websites with automated scaffolding</p>
+                </div>
+                <div class="col-md-4">
+                    <button class="matrix-btn mb-3 w-100" onclick="generateSoftware()">
+                        <i class="fas fa-desktop"></i> Generate Software
+                    </button>
+                    <p class="matrix-text small">Create desktop/server applications with full stack setup</p>
+                </div>
+            </div>
+            <div id="generation-output" class="matrix-terminal mt-3" style="min-height: 200px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Specification Processing Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-file-contract"></i> Specification Processing
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <label class="matrix-text">Project Requirements:</label>
+                <textarea class="matrix-input" id="project-requirements" rows="6" placeholder="Enter detailed project requirements, features, and specifications..."></textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="processSpec()">
+                        <i class="fas fa-cogs"></i> Process Specifications
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="generatePlan()">
+                        <i class="fas fa-project-diagram"></i> Generate Plan
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="createTasks()">
+                        <i class="fas fa-tasks"></i> Create Tasks
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="estimateProject()">
+                        <i class="fas fa-calculator"></i> Estimate Cost
+                    </button>
+                </div>
+            </div>
+            <div id="spec-output" class="matrix-terminal mt-3" style="min-height: 200px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Deployment Management Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-rocket"></i> Deployment Management
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="matrix-card text-center">
+                        <h5>Vercel</h5>
+                        <span id="vercel-status" class="matrix-status matrix-status-offline"></span>
+                        <p class="small">Static & Serverless</p>
+                        <button class="matrix-btn" onclick="deployToVercel()">Deploy</button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="matrix-card text-center">
+                        <h5>Replit</h5>
+                        <span id="replit-status" class="matrix-status matrix-status-offline"></span>
+                        <p class="small">Full Stack</p>
+                        <button class="matrix-btn" onclick="deployToReplit()">Deploy</button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="matrix-card text-center">
+                        <h5>Docker</h5>
+                        <span id="docker-status" class="matrix-status matrix-status-offline"></span>
+                        <p class="small">Containerized</p>
+                        <button class="matrix-btn" onclick="deployToDocker()">Deploy</button>
+                    </div>
+                </div>
+            </div>
+            <div id="deployment-logs" class="matrix-terminal mt-3" style="min-height: 150px;">
+                Deployment logs will appear here...
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Portfolio Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-folder-open"></i> Project Portfolio
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <button class="matrix-btn" onclick="refreshProjects()">
+                    <i class="fas fa-refresh"></i> Refresh Projects
+                </button>
+                <button class="matrix-btn" onclick="exportProject()">
+                    <i class="fas fa-download"></i> Export Selected
+                </button>
+                <button class="matrix-btn" onclick="deleteProject()">
+                    <i class="fas fa-trash"></i> Delete Selected
+                </button>
+            </div>
+            <div id="project-list" class="matrix-terminal" style="min-height: 250px;">
+                No projects generated yet. Use the generation tools above to create new projects.
+            </div>
+        </div>
+    </div>
+
+    <!-- Usage & Billing Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-chart-pie"></i> Usage & Billing
+        </div>
+        <div class="widget-content" id="usage-billing">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="projects-count">0</h4>
+                        <p>Projects Generated</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="deployments-count">0</h4>
+                        <p>Deployments</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="current-usage">$0</h4>
+                        <p>Current Usage</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="matrix-card text-center">
+                        <h4 id="monthly-limit">$100</h4>
+                        <p>Monthly Limit</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// AI Agency Builder specific functionality
+async function saveAgencyConfig() {
+    const config = {
+        codegen: document.getElementById('codegen-key').value,
+        vercel: document.getElementById('vercel-key').value,
+        replit: document.getElementById('replit-key').value,
+        docker: document.getElementById('docker-key').value,
+        spec: document.getElementById('spec-key').value,
+        billing: document.getElementById('billing-url').value
+    };
+    
+    alert('AI Agency configuration saved! (Backend integration required)');
+    checkDeploymentStatus();
+}
+
+async function generateApp() {
+    const appType = prompt('Enter app type (React Native, Flutter, PWA):');
+    if (appType) {
+        showGenerationOutput(`Generating ${appType} application...`);
+        try {
+            const response = await fetch('/agency/app', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: appType })
+            });
+            const data = await response.json();
+            showGenerationOutput(JSON.stringify(data, null, 2));
+        } catch (error) {
+            showGenerationOutput('App generation error: ' + error.message);
+        }
+    }
+}
+
+async function generateWebsite() {
+    const framework = prompt('Enter framework (React, Vue, Next.js, Static):');
+    if (framework) {
+        showGenerationOutput(`Generating ${framework} website...`);
+        try {
+            const response = await fetch('/agency/site', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ framework: framework })
+            });
+            const data = await response.json();
+            showGenerationOutput(JSON.stringify(data, null, 2));
+        } catch (error) {
+            showGenerationOutput('Website generation error: ' + error.message);
+        }
+    }
+}
+
+async function generateSoftware() {
+    const platform = prompt('Enter platform (Node.js, Python, Go, Java):');
+    if (platform) {
+        showGenerationOutput(`Generating ${platform} software...`);
+        try {
+            const response = await fetch('/agency/software', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ platform: platform })
+            });
+            const data = await response.json();
+            showGenerationOutput(JSON.stringify(data, null, 2));
+        } catch (error) {
+            showGenerationOutput('Software generation error: ' + error.message);
+        }
+    }
+}
+
+async function processSpec() {
+    const requirements = document.getElementById('project-requirements').value;
+    if (!requirements.trim()) {
+        alert('Please enter project requirements first');
+        return;
+    }
+    
+    showSpecOutput('Processing specifications...');
+    try {
+        const response = await fetch('/agency/spec', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requirements: requirements })
+        });
+        const data = await response.json();
+        showSpecOutput(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showSpecOutput('Specification processing error: ' + error.message);
+    }
+}
+
+function generatePlan() {
+    showSpecOutput('Generating project plan...');
+}
+
+function createTasks() {
+    showSpecOutput('Creating task breakdown...');
+}
+
+function estimateProject() {
+    showSpecOutput('Estimating project cost and timeline...');
+}
+
+function checkDeploymentStatus() {
+    // Update deployment platform status indicators
+    const platforms = ['vercel', 'replit', 'docker'];
+    platforms.forEach(platform => {
+        const statusElement = document.getElementById(`${platform}-status`);
+        if (statusElement) {
+            // This would check actual API keys in a real implementation
+            statusElement.className = 'matrix-status matrix-status-offline';
+        }
+    });
+}
+
+async function deployToVercel() {
+    updateDeploymentLogs('Starting Vercel deployment...');
+    try {
+        const response = await fetch('/agency/deploy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ platform: 'vercel' })
+        });
+        const data = await response.json();
+        updateDeploymentLogs(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateDeploymentLogs('Vercel deployment error: ' + error.message);
+    }
+}
+
+async function deployToReplit() {
+    updateDeploymentLogs('Starting Replit deployment...');
+    try {
+        const response = await fetch('/agency/deploy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ platform: 'replit' })
+        });
+        const data = await response.json();
+        updateDeploymentLogs(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateDeploymentLogs('Replit deployment error: ' + error.message);
+    }
+}
+
+async function deployToDocker() {
+    updateDeploymentLogs('Starting Docker deployment...');
+    try {
+        const response = await fetch('/agency/deploy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ platform: 'docker' })
+        });
+        const data = await response.json();
+        updateDeploymentLogs(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateDeploymentLogs('Docker deployment error: ' + error.message);
+    }
+}
+
+async function refreshProjects() {
+    updateProjectList('Refreshing project list...');
+    try {
+        const response = await fetch('/agency/projects');
+        const data = await response.json();
+        updateProjectList(JSON.stringify(data, null, 2));
+    } catch (error) {
+        updateProjectList('Failed to refresh projects: ' + error.message);
+    }
+}
+
+function exportProject() {
+    updateProjectList('Exporting project as ZIP...');
+}
+
+function deleteProject() {
+    if (confirm('Are you sure you want to delete the selected project?')) {
+        updateProjectList('Project deleted.');
+    }
+}
+
+function showGenerationOutput(content) {
+    const output = document.getElementById('generation-output');
+    output.style.display = 'block';
+    output.textContent = content;
+}
+
+function showSpecOutput(content) {
+    const output = document.getElementById('spec-output');
+    output.style.display = 'block';
+    output.textContent = content;
+}
+
+function updateDeploymentLogs(content) {
+    document.getElementById('deployment-logs').textContent = content;
+}
+
+function updateProjectList(content) {
+    document.getElementById('project-list').textContent = content;
+}
+
+// Form submission
+document.getElementById('agency-config-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveAgencyConfig();
+});
+
+// Load usage data on page load
+document.addEventListener('DOMContentLoaded', function() {
+    checkDeploymentStatus();
+    
+    // Load usage and billing data
+    fetch('/agency/billing/usage')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.error) {
+                // Update usage display (mock data for now)
+                document.getElementById('projects-count').textContent = data.projects || '0';
+                document.getElementById('deployments-count').textContent = data.deployments || '0';
+                document.getElementById('current-usage').textContent = '$' + (data.usage || '0');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to load usage data:', error);
+        });
+});
+</script>
+{% endblock %}

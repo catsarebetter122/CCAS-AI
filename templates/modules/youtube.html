@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}YouTube Module - CryptoCypher Automation System{% endblock %}
+
+{% block portal_type %}YouTube Module{% endblock %}
+
+{% block content_title %}
+<i class="fas fa-play-circle"></i> YouTube Module (16+ Channels)
+{% endblock %}
+
+{% block content %}
+<div class="content-grid">
+    <!-- Configuration Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-cog"></i> Module Configuration
+        </div>
+        <div class="widget-content">
+            <form id="youtube-config-form">
+                <div class="mb-3">
+                    <label class="matrix-text">YouTube API Key:</label>
+                    <input type="password" class="matrix-input" id="youtube-api-key" placeholder="Enter YouTube API Key">
+                </div>
+                <div class="mb-3">
+                    <label class="matrix-text">Client ID:</label>
+                    <input type="text" class="matrix-input" id="youtube-client-id" placeholder="Enter YouTube Client ID">
+                </div>
+                <div class="mb-3">
+                    <label class="matrix-text">Client Secret:</label>
+                    <input type="password" class="matrix-input" id="youtube-client-secret" placeholder="Enter YouTube Client Secret">
+                </div>
+                <button type="submit" class="matrix-btn">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Channel Management Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-tv"></i> Channel Management
+        </div>
+        <div class="widget-content" id="channel-management">
+            <div class="mb-3">
+                <button class="matrix-btn" onclick="addChannel()">
+                    <i class="fas fa-plus"></i> Add Channel
+                </button>
+                <button class="matrix-btn" onclick="refreshChannels()">
+                    <i class="fas fa-refresh"></i> Refresh Channels
+                </button>
+            </div>
+            <div id="channels-list">
+                <div class="matrix-alert matrix-alert-warning">
+                    Configure YouTube API credentials to manage channels (up to 16+ supported).
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Generation Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-magic"></i> Content Generation
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="generateIdeas()">
+                        <i class="fas fa-lightbulb"></i> Generate Ideas
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="generateTitle()">
+                        <i class="fas fa-heading"></i> Generate Title
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="generateDescription()">
+                        <i class="fas fa-align-left"></i> Generate Description
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="generateTags()">
+                        <i class="fas fa-tags"></i> Generate Tags
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="generateScript()">
+                        <i class="fas fa-file-alt"></i> Generate Script
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="generateThumbnail()">
+                        <i class="fas fa-image"></i> Generate Thumbnail
+                    </button>
+                </div>
+            </div>
+            <div id="content-output" class="matrix-terminal mt-3" style="min-height: 200px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Video Production Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-video"></i> Video Production Pipeline
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <label class="matrix-text">Duration Target (minutes):</label>
+                <input type="number" class="matrix-input" id="duration-target" placeholder="Up to 120 minutes supported" max="120">
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="generateVoice()">
+                        <i class="fas fa-microphone"></i> TTS Voice Synthesis
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="renderVideo()">
+                        <i class="fas fa-film"></i> Render Video
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="matrix-btn mb-2 w-100" onclick="uploadVideo()">
+                        <i class="fas fa-upload"></i> Upload to YouTube
+                    </button>
+                    <button class="matrix-btn mb-2 w-100" onclick="scheduleVideo()">
+                        <i class="fas fa-calendar"></i> Schedule Upload
+                    </button>
+                </div>
+            </div>
+            <div id="production-status" class="matrix-terminal mt-3" style="min-height: 150px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Analytics Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-chart-line"></i> YouTube Analytics
+        </div>
+        <div class="widget-content" id="youtube-analytics">
+            <div class="matrix-alert matrix-alert-warning">
+                YouTube analytics will be displayed here when API is configured and channels are connected.
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Queue Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-tasks"></i> Job Queue & Logs
+        </div>
+        <div class="widget-content">
+            <div class="mb-3">
+                <button class="matrix-btn" onclick="refreshJobs()">
+                    <i class="fas fa-refresh"></i> Refresh Jobs
+                </button>
+                <button class="matrix-btn" onclick="clearCompletedJobs()">
+                    <i class="fas fa-trash"></i> Clear Completed
+                </button>
+            </div>
+            <div id="job-queue" class="matrix-terminal" style="min-height: 200px;">
+                No active jobs. Jobs will appear here when video processing tasks are running.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// YouTube Module specific functionality
+async function saveYouTubeConfig() {
+    const apiKey = document.getElementById('youtube-api-key').value;
+    const clientId = document.getElementById('youtube-client-id').value;
+    const clientSecret = document.getElementById('youtube-client-secret').value;
+    
+    if (!apiKey || !clientId || !clientSecret) {
+        alert('Please fill in all configuration fields');
+        return;
+    }
+    
+    // In a real implementation, this would save to backend
+    alert('YouTube configuration saved! (Backend integration required)');
+}
+
+async function addChannel() {
+    const channelUrl = prompt('Enter YouTube channel URL or ID:');
+    if (channelUrl) {
+        const channelsList = document.getElementById('channels-list');
+        channelsList.innerHTML += `
+            <div class="matrix-card mt-2">
+                <strong>Channel:</strong> ${channelUrl}
+                <button class="matrix-btn float-end" onclick="removeChannel(this)">Remove</button>
+            </div>
+        `;
+    }
+}
+
+function removeChannel(button) {
+    button.parentElement.remove();
+}
+
+async function refreshChannels() {
+    try {
+        const response = await fetch('/yt/analytics/all');
+        const data = await response.json();
+        
+        const channelsList = document.getElementById('channels-list');
+        if (data.error) {
+            channelsList.innerHTML = `
+                <div class="matrix-alert matrix-alert-error">
+                    ${data.message}
+                </div>
+            `;
+        } else {
+            channelsList.innerHTML = 'Channels refreshed successfully!';
+        }
+    } catch (error) {
+        console.error('Failed to refresh channels:', error);
+    }
+}
+
+async function generateIdeas() {
+    showContentOutput('Generating content ideas...');
+    try {
+        const response = await fetch('/yt/ideas', { method: 'POST' });
+        const data = await response.json();
+        showContentOutput(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showContentOutput('Error generating ideas: ' + error.message);
+    }
+}
+
+async function generateTitle() {
+    showContentOutput('Generating video title...');
+    try {
+        const response = await fetch('/yt/title', { method: 'POST' });
+        const data = await response.json();
+        showContentOutput(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showContentOutput('Error generating title: ' + error.message);
+    }
+}
+
+async function generateDescription() {
+    showContentOutput('Generating video description...');
+    try {
+        const response = await fetch('/yt/description', { method: 'POST' });
+        const data = await response.json();
+        showContentOutput(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showContentOutput('Error generating description: ' + error.message);
+    }
+}
+
+async function generateTags() {
+    showContentOutput('Generating video tags...');
+    try {
+        const response = await fetch('/yt/tags', { method: 'POST' });
+        const data = await response.json();
+        showContentOutput(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showContentOutput('Error generating tags: ' + error.message);
+    }
+}
+
+async function generateScript() {
+    const duration = document.getElementById('duration-target').value || 10;
+    showContentOutput(`Generating script for ${duration} minute video...`);
+    try {
+        const response = await fetch('/yt/script', { 
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ duration: duration })
+        });
+        const data = await response.json();
+        showContentOutput(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showContentOutput('Error generating script: ' + error.message);
+    }
+}
+
+async function generateThumbnail() {
+    showContentOutput('Generating thumbnail...');
+    try {
+        const response = await fetch('/yt/thumbnail', { method: 'POST' });
+        const data = await response.json();
+        showContentOutput(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showContentOutput('Error generating thumbnail: ' + error.message);
+    }
+}
+
+async function generateVoice() {
+    showProductionStatus('Generating TTS voice...');
+    try {
+        const response = await fetch('/yt/voice', { method: 'POST' });
+        const data = await response.json();
+        showProductionStatus(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showProductionStatus('Error generating voice: ' + error.message);
+    }
+}
+
+async function renderVideo() {
+    showProductionStatus('Starting video render pipeline...');
+    try {
+        const response = await fetch('/yt/render', { method: 'POST' });
+        const data = await response.json();
+        showProductionStatus(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showProductionStatus('Error rendering video: ' + error.message);
+    }
+}
+
+async function uploadVideo() {
+    showProductionStatus('Uploading video to YouTube...');
+    try {
+        const response = await fetch('/yt/upload', { method: 'POST' });
+        const data = await response.json();
+        showProductionStatus(JSON.stringify(data, null, 2));
+    } catch (error) {
+        showProductionStatus('Error uploading video: ' + error.message);
+    }
+}
+
+function scheduleVideo() {
+    const scheduleTime = prompt('Enter schedule time (YYYY-MM-DD HH:MM):');
+    if (scheduleTime) {
+        showProductionStatus(`Video scheduled for: ${scheduleTime}`);
+    }
+}
+
+function refreshJobs() {
+    const jobQueue = document.getElementById('job-queue');
+    jobQueue.innerHTML = 'Refreshing job queue... (Celery integration required)';
+}
+
+function clearCompletedJobs() {
+    const jobQueue = document.getElementById('job-queue');
+    jobQueue.innerHTML = 'Completed jobs cleared.';
+}
+
+function showContentOutput(content) {
+    const output = document.getElementById('content-output');
+    output.style.display = 'block';
+    output.textContent = content;
+}
+
+function showProductionStatus(status) {
+    const statusDiv = document.getElementById('production-status');
+    statusDiv.style.display = 'block';
+    statusDiv.textContent = status;
+}
+
+// Form submission
+document.getElementById('youtube-config-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveYouTubeConfig();
+});
+
+// Load analytics on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Load YouTube analytics if configured
+    fetch('/yt/analytics/overview')
+        .then(response => response.json())
+        .then(data => {
+            const analyticsDiv = document.getElementById('youtube-analytics');
+            if (data.error) {
+                analyticsDiv.innerHTML = `
+                    <div class="matrix-alert matrix-alert-warning">
+                        ${data.message}
+                    </div>
+                `;
+            } else {
+                analyticsDiv.innerHTML = `
+                    <div class="matrix-terminal">
+                        ${JSON.stringify(data, null, 2)}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Failed to load analytics:', error);
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}Client Portal - CryptoCypher Automation System{% endblock %}
+
+{% block portal_type %}Client{% endblock %}
+
+{% block content_title %}
+<i class="fas fa-user-cog"></i> Client Dashboard
+{% endblock %}
+
+{% block content %}
+<div class="content-grid">
+    <!-- Client Data Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-database"></i> Client Data
+        </div>
+        <div class="widget-content" id="client-data">
+            <div class="layout-loading">
+                <div class="matrix-spinner"></div>
+                <span>Loading client data...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- External Integrations Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-plug"></i> External Integrations
+        </div>
+        <div class="widget-content" id="external-integrations">
+            <div class="layout-loading">
+                <div class="matrix-spinner"></div>
+                <span>Checking integrations...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Status Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-network-wired"></i> Service Connections
+        </div>
+        <div class="widget-content">
+            <div class="row">
+                <div class="col-md-12 mb-2">
+                    <strong>Client API:</strong>
+                    <span id="client-api-status" class="matrix-status matrix-status-offline" title="Client API connection status"></span>
+                    <span class="ms-2 matrix-text">Disconnected</span>
+                </div>
+            </div>
+            <button class="matrix-btn" onclick="testConnections()">
+                <i class="fas fa-plug"></i> Test Connections
+            </button>
+        </div>
+    </div>
+
+    <!-- Real-time Client Updates Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-sync-alt"></i> Real-time Updates
+        </div>
+        <div class="widget-content" id="realtime-updates">
+            <div class="matrix-alert matrix-alert-warning">
+                Real-time client updates will appear here when external services are configured.
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Status Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-cog"></i> Configuration Status
+        </div>
+        <div class="widget-content" id="client-config-status">
+            <div class="layout-loading">
+                <div class="matrix-spinner"></div>
+                <span>Checking configuration...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Center Widget -->
+    <div class="content-widget">
+        <div class="widget-header">
+            <i class="fas fa-tasks"></i> Action Center
+        </div>
+        <div class="widget-content">
+            <button class="matrix-btn mb-2" onclick="refreshClientData()">
+                <i class="fas fa-refresh"></i> Refresh Data
+            </button>
+            <button class="matrix-btn mb-2" onclick="checkIntegrations()">
+                <i class="fas fa-check-circle"></i> Check Integrations
+            </button>
+            <div id="action-results" class="matrix-terminal mt-3" style="min-height: 80px; display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Client-specific functionality
+async function loadClientData() {
+    const dataContainer = document.getElementById('client-data');
+    
+    try {
+        const response = await fetch('/client/client-data');
+        const data = await response.json();
+        
+        if (response.ok) {
+            dataContainer.innerHTML = `
+                <div class="matrix-terminal">
+                    ${JSON.stringify(data, null, 2)}
+                </div>
+            `;
+        } else {
+            throw new Error(data.message || 'Failed to load client data');
+        }
+    } catch (error) {
+        dataContainer.innerHTML = `
+            <div class="matrix-alert matrix-alert-error">
+                <strong>Data Error:</strong> ${error.message}
+            </div>
+        `;
+    }
+}
+
+async function loadExternalIntegrations() {
+    const integrationsContainer = document.getElementById('external-integrations');
+    
+    try {
+        const response = await fetch('/client/external-integrations');
+        const data = await response.json();
+        
+        if (response.ok) {
+            integrationsContainer.innerHTML = `
+                <div class="matrix-terminal">
+                    ${JSON.stringify(data, null, 2)}
+                </div>
+            `;
+        } else {
+            throw new Error(data.message || 'Failed to load integrations');
+        }
+    } catch (error) {
+        integrationsContainer.innerHTML = `
+            <div class="matrix-alert matrix-alert-error">
+                <strong>Integrations Error:</strong> ${error.message}
+            </div>
+        `;
+    }
+}
+
+async function testConnections() {
+    const actionResults = document.getElementById('action-results');
+    actionResults.style.display = 'block';
+    actionResults.innerHTML = 'Testing connections...';
+    
+    try {
+        const response = await fetch('/api/config-status');
+        const data = await response.json();
+        
+        if (response.ok) {
+            actionResults.innerHTML = `Connection Test Results:
+Configuration Status: ${data.ready_for_production ? 'READY' : 'INCOMPLETE'}
+Configured Services: ${data.configured_services.join(', ') || 'None'}
+Missing Credentials: ${data.missing_credentials.join(', ') || 'None'}`;
+        } else {
+            throw new Error('Connection test failed');
+        }
+    } catch (error) {
+        actionResults.innerHTML = `Connection test failed: ${error.message}`;
+        applyMatrixGlitch(actionResults);
+    }
+}
+
+async function refreshClientData() {
+    const actionResults = document.getElementById('action-results');
+    actionResults.style.display = 'block';
+    actionResults.innerHTML = 'Refreshing client data...';
+    
+    try {
+        await loadClientData();
+        actionResults.innerHTML = 'Client data refreshed successfully.';
+    } catch (error) {
+        actionResults.innerHTML = `Refresh failed: ${error.message}`;
+    }
+}
+
+async function checkIntegrations() {
+    const actionResults = document.getElementById('action-results');
+    actionResults.style.display = 'block';
+    actionResults.innerHTML = 'Checking integrations...';
+    
+    try {
+        await loadExternalIntegrations();
+        actionResults.innerHTML = 'Integration status updated.';
+    } catch (error) {
+        actionResults.innerHTML = `Integration check failed: ${error.message}`;
+    }
+}
+
+async function loadClientConfigStatus() {
+    const configContainer = document.getElementById('client-config-status');
+    
+    try {
+        const response = await fetch('/api/config-status');
+        const data = await response.json();
+        
+        const clientConfigured = data.configured_services.includes('client');
+        
+        configContainer.innerHTML = `
+            <div class="row">
+                <div class="col-md-12">
+                    <strong>Client Service:</strong>
+                    <span class="matrix-status matrix-status-${clientConfigured ? 'online' : 'offline'}"></span>
+                    <span class="ms-2 matrix-text">${clientConfigured ? 'Configured' : 'Not Configured'}</span>
+                </div>
+            </div>
+            ${!clientConfigured ? `
+                <div class="matrix-alert matrix-alert-warning mt-2">
+                    <strong>Configuration Required:</strong><br>
+                    Please set CLIENT_API_KEY and CLIENT_API_URL environment variables.
+                </div>
+            ` : ''}
+        `;
+    } catch (error) {
+        configContainer.innerHTML = `
+            <div class="matrix-alert matrix-alert-error">
+                <strong>Config Check Error:</strong> ${error.message}
+            </div>
+        `;
+    }
+}
+
+// Handle real-time data updates specific to client portal
+window.addEventListener('realTimeDataUpdate', function(event) {
+    const data = event.detail;
+    
+    // Update client-specific real-time display
+    const realtimeContainer = document.getElementById('realtime-updates');
+    if (data.external_data && data.external_data.client) {
+        if (data.external_data.client.error) {
+            realtimeContainer.innerHTML = `
+                <div class="matrix-alert matrix-alert-error">
+                    ${data.external_data.client.error}
+                </div>
+            `;
+        } else {
+            realtimeContainer.innerHTML = `
+                <div class="matrix-terminal">
+                    Last Update: ${new Date(data.timestamp).toLocaleTimeString()}
+                    
+                    ${JSON.stringify(data.external_data.client, null, 2)}
+                </div>
+            `;
+        }
+    }
+    
+    // Update service status indicators
+    if (data.service_status && data.service_status.client) {
+        const statusElement = document.getElementById('client-api-status');
+        const statusText = statusElement.nextElementSibling;
+        
+        if (statusElement) {
+            statusElement.className = `matrix-status matrix-status-${data.service_status.client.status}`;
+            statusText.textContent = data.service_status.client.status.charAt(0).toUpperCase() + data.service_status.client.status.slice(1);
+        }
+    }
+});
+
+// Initialize client dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    // Load initial data
+    loadClientData();
+    loadExternalIntegrations();
+    loadClientConfigStatus();
+});
+</script>
+{% endblock %}
